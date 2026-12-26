@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ปฐมนิเทศ MCB3113</title>
+<meta name="claude:search" content="A narrated slide-by-slide course orientation lesson in Thai for the course Statistics for Bioscience. Students play the voice-over, step through its slides, read a synchronized transcript and jump between sections from a side index. Looks like a lecture video player with a slide stage, playback controls and a progress bar; also called an on-demand lesson or course introduction video.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: orientation player — slide stage + controls + live transcript, chapter index in a side rail (drawer on phones) */
+:root{
+  --bg:#eef0f6; --surface:#f8f9fc; --raise:#ffffff; --fg:#1f2347; --muted:#5b6075; --line:#d6d9ea;
+  --accent:#3f458d; --accent-ink:#ffffff; --accent-soft:#e4e6f4; --brown:#c2407e; --hl:#fde3ef; --hl-fg:#4a1530;
+  --display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14162a; --surface:#1b1e36; --raise:#232744; --fg:#e8e9f5; --muted:#a3a6c4; --line:#33375a;
+  --accent:#a9adf0; --accent-ink:#14162a; --accent-soft:#2c3060; --brown:#f59ac4; --hl:#4b1f37; --hl-fg:#ffe1ef; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14162a; --surface:#1b1e36; --raise:#232744; --fg:#e8e9f5; --muted:#a3a6c4; --line:#33375a;
+  --accent:#a9adf0; --accent-ink:#14162a; --accent-soft:#2c3060; --brown:#f59ac4; --hl:#4b1f37; --hl-fg:#ffe1ef; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100%}
+/* side rail */
+.rail{background:var(--surface);border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;min-width:0}
+.rail-head{padding:20px 18px 14px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.rail-head h1{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.3;margin:4px 0 10px;text-wrap:balance;color:var(--fg)}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.toc{overflow-y:auto;padding:8px 8px 24px;flex:1}
+.sec{font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--brown);padding:14px 10px 4px}
+.toc button{display:grid;grid-template-columns:30px 1fr 14px;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:6px 10px;cursor:pointer;font-size:13.5px;line-height:1.35;color:var(--fg)}
+.toc button:hover{background:var(--bg)}
+.toc button .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc button .ck{width:8px;height:8px;border-radius:50%;justify-self:end}
+.toc button.seen .ck{background:var(--accent);opacity:.55}
+.toc button[aria-current="true"]{background:var(--accent-soft)}
+.toc button[aria-current="true"] .n{color:var(--accent)}
+
+/* main */
+.main{padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;align-items:center}
+.col{width:100%;max-width:1040px;display:flex;flex-direction:column;gap:14px}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.crumb{min-width:0}
+.crumb .eyebrow{display:block}
+.crumb h2{font-family:var(--display);font-weight:600;font-size:21px;margin:0;line-height:1.3;text-wrap:balance}
+.ib.menu-btn{display:none}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:var(--raise);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(20,24,60,.10);border:1px solid var(--line)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.stage .tap{position:absolute;top:0;bottom:0;width:22%;background:none;border:0;cursor:pointer}
+.stage .tap.l{left:0}.stage .tap.r{right:0}
+
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-size:14px}
+.ib:hover{border-color:var(--accent)}
+.ib:disabled{opacity:.4;cursor:default}
+.ib svg{width:18px;height:18px;fill:currentColor}
+.play{white-space:nowrap;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:120px;font-weight:600}
+.play:hover{filter:brightness(1.05)}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);padding:0 6px;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+.opt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.opt select{height:34px;border-radius:7px;border:1px solid var(--line);background:var(--raise);color:var(--fg);font:inherit;font-size:13px;padding:0 6px}
+.opt input{accent-color:var(--accent);width:16px;height:16px}
+
+.notice{font-size:13.5px;border-radius:8px;padding:10px 12px;background:var(--accent-soft);color:var(--fg)}
+.notice b{color:var(--accent)}
+
+.transcript{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px}
+.transcript h3{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.transcript p{margin:0;font-size:16px;line-height:1.85;max-width:72ch}
+.transcript .ch{border-radius:4px;padding:1px 0;transition:background .2s}
+.transcript .ch.on{background:var(--hl);color:var(--hl-fg)}
+.transcript .ch.done{color:var(--muted)}
+.keys{font-size:12.5px;color:var(--muted)}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--raise)}
+
+.scrim{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);height:100%;z-index:30;transform:translateX(-102%);transition:transform .25s;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px)}
+  .rail.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+  .ib.menu-btn{display:inline-flex}
+  .crumb h2{font-size:18px}
+  .play{min-width:0;flex:1}
+  .spacer{display:none}
+  .opts{width:100%;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+  .transcript{padding:14px 16px}
+  .transcript p{font-size:15.5px}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.stage video{position:absolute;background:#000}
+.stage video.full{inset:0;width:100%;height:100%;object-fit:contain}
+.stage video.pip{right:2.5%;bottom:3.5%;width:24%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:2}
+.cliplink{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.cliplink svg{width:20px;height:20px}
+.cliplink[hidden],.stage video[hidden]{display:none}
+</style>
+</head><body>
+<div class="app" id="v-lecture">
+  <aside class="rail" id="rail" aria-label="สารบัญ">
+    <div class="rail-head">
+      <span class="eyebrow">MCB3113 · ปฐมนิเทศรายวิชา</span>
+      <h1>ปฐมนิเทศรายวิชา สถิติสำหรับวิทยาศาสตร์ชีวภาพ</h1>
+      <div class="prog"><div class="bar"><i id="progbar"></i></div><span id="progtxt">0/16</span></div>
+    </div>
+    <nav class="toc" id="toc"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="col">
+      <div class="topbar">
+        <button class="ib menu-btn" id="menuBtn" aria-label="เปิดสารบัญ"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>สารบัญ</button>
+        <div class="crumb"><span class="eyebrow" id="secName"></span><h2 id="slideTitle"></h2></div>
+      </div>
+
+      <div class="stage">
+        <img id="slideImg" alt="">
+        <video id="slideVid" playsinline preload="metadata" hidden></video>
+        <button class="tap l" id="tapPrev" aria-label="สไลด์ก่อนหน้า"></button>
+        <button class="tap r" id="tapNext" aria-label="สไลด์ถัดไป"></button>
+      </div>
+
+      <div class="controls">
+        <button class="ib" id="prevBtn" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+        <button class="ib play" id="playBtn"><svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7z"/></svg><span id="playTxt">ฟังคำบรรยาย</span></button>
+        <button class="ib" id="nextBtn" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+        <button class="ib" id="replayBtn" aria-label="ฟังสไลด์นี้ใหม่"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+        <span class="count" id="count">1 / 16</span>
+        <span class="spacer"></span>
+        <div class="opts">
+          <label class="opt" for="rate">ความเร็ว
+            <select id="rate"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option></select>
+          </label>
+          <label class="opt" for="auto"><input type="checkbox" id="auto" checked> เล่นสไลด์ถัดไปอัตโนมัติ</label>
+        </div>
+      </div>
+
+      <a class="cliplink" id="clipLink" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M10 8v8l6-4zM4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="clipTxt">ดูคลิปประกอบ</span></a>
+      <div class="notice" id="voiceNote" hidden></div>
+
+      <section class="transcript" aria-live="off">
+        <h3><span>คำบรรยาย</span><span class="keys"><kbd>←</kbd> <kbd>→</kbd> เปลี่ยนสไลด์ · <kbd>Space</kbd> เล่น/หยุด</span></h3>
+        <p id="tx"></p>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+const SLIDES = [{"section": "เปิดรายวิชา", "title": "ยินดีต้อนรับสู่รายวิชา", "text": "สวัสดี นักศึกษาทุกคน ยินดีต้อนรับสู่รายวิชา สถิติสำหรับวิทยาศาสตร์ชีวภาพ รหัสวิชา MCB 3113 ภาคเรียนที่สอง ปีการศึกษา สองพันห้าร้อยหกสิบเก้า วีดิทัศน์นี้คือการปฐมนิเทศรายวิชา ใช้เวลาประมาณสิบเอ็ดนาที เราจะคุยกันว่า วิชานี้เรียนอะไร เมื่อเรียนจบต้องทำอะไรได้ จะเรียนและฝึกในแล็บคอมพิวเตอร์อย่างไร และจะวัดผลอย่างไร ระหว่างดู นักศึกษาหยุดและย้อนฟังซ้ำได้ทุกเมื่อ แนะนำให้เปิดเอกสาร มอ คอ ออ สาม ของรายวิชาไว้ข้าง ๆ แล้วดูไปพร้อมกันนะ", "video": "videos/s-01.mp4", "videoMode": "pip"}, {"section": "เปิดรายวิชา", "title": "รู้จักผู้สอนและช่องทางติดต่อ", "text": "วิชานี้ อาจารย์ ดอกเตอร์ อริย ธีระสวัสดิ์ เป็นทั้งผู้รับผิดชอบรายวิชาและผู้สอนทุกสัปดาห์ ทั้งภาคบรรยายและแล็บคอมพิวเตอร์ อาจารย์ยังทำบทเรียนออนดีมานด์ชีวสถิติไว้เจ็ดบท ให้นักศึกษาทบทวนเองได้ตลอดภาคเรียน ถ้ามีคำถาม ติดต่อได้หลายทาง มาพบที่ห้อง สอง หก ห้า ศูนย์ หก อาคารยี่สิบหก ส่งอีเมล หรือทักทางเฟซบุ๊ก อาจารย์มีเวลาให้คำปรึกษาอย่างน้อยหนึ่งชั่วโมงต่อสัปดาห์ แนะนำให้นัดล่วงหน้า ส่วนห้องเรียนของเราคือห้อง สอง หก สอง ศูนย์ ห้า อย่ารอจนก่อนสอบแล้วค่อยถาม สถิติเป็นวิชาที่ต่อยอดกันทุกบท ถ้าบทแรกยังไม่เข้าใจ บทต่อไปจะยากขึ้นมาก"}, {"section": "เปิดรายวิชา", "title": "ทำไมนักจุลชีววิทยาต้องใช้สถิติ", "text": "หลายคนอาจสงสัยว่า เรียนจุลชีววิทยา ทำไมต้องเรียนสถิติ คำตอบคือ ผลการทดลองทางชีววิทยามีความแปรปรวนเสมอ เพาะเชื้อสามจาน จำนวนโคโลนีก็ไม่เท่ากัน สถิติคือเครื่องมือที่ช่วยแยกว่า ความแตกต่างที่เห็น เป็นผลจริง หรือเป็นแค่ความบังเอิญ เราใช้สถิติตั้งแต่ก่อนเริ่มทดลอง คือวางแผนว่าต้องทำกี่ซ้ำ ต้องสุ่มอย่างไร และต้องมีกลุ่มควบคุมแบบไหน ระหว่างทดลอง เราสรุปข้อมูลด้วยค่ากลาง ค่าการกระจาย และกราฟที่ถูกชนิด และเมื่อจบการทดลอง เราตัดสินด้วยหลักฐาน ผ่านการทดสอบสมมติฐาน แล้วรายงานด้วยวิธีที่ผู้อ่านและวารสารยอมรับ"}, {"section": "เปิดรายวิชา", "title": "ภาพรวมรายวิชา", "text": "ภาพรวมของวิชานี้ มีสี่ขั้น ขั้นแรก เข้าใจข้อมูล คือรู้จักตัวแปร มาตรวัด และสถิติเชิงพรรณนา ขั้นที่สอง อนุมาน คือใช้ความน่าจะเป็น สรุปจากกลุ่มตัวอย่างไปสู่ประชากร และทดสอบสมมติฐาน สองขั้นนี้คือซีแอลโอหนึ่ง ขั้นที่สาม เลือกวิธีวิเคราะห์ให้ตรงกับข้อมูล ทั้งทีเทสต์ แอโนวา การถดถอย และสถิติไม่อิงพารามิเตอร์ ซึ่งคือซีแอลโอสอง และขั้นสุดท้าย ใช้โปรแกรม เอ็กเซล และ เอสพีเอสเอส กับโจทย์จริง ซึ่งคือซีแอลโอสาม วิชานี้สามหน่วยกิต ทุกสัปดาห์มีบรรยายสองชั่วโมง แล็บคอมพิวเตอร์สามชั่วโมง และต้องศึกษาด้วยตนเองอีกห้าชั่วโมง"}, {"section": "ผลลัพธ์การเรียนรู้", "title": "เรียนแบบ OBE", "text": "หลักสูตรของเราออกแบบแบบ โอบีอี และตามเกณฑ์ เอ ยู เอ็น คิว เอ แปลว่าเราเริ่มจากผลลัพธ์ที่ต้องทำได้ก่อน แล้วค่อยออกแบบการสอนและการวัดผลให้ตรงกัน เรียกว่า คอนสตรัคทีฟ อะไลน์เมนต์ เริ่มจากพีแอลโอ คือสิ่งที่บัณฑิตต้องทำได้เมื่อจบหลักสูตร แตกลงมาเป็นซีแอลโอ คือสิ่งที่ต้องทำได้เมื่อจบวิชานี้ ซึ่งมีสามข้อ จากนั้นอาจารย์เลือกกิจกรรมแบบแอ็กทีฟ เลิร์นนิง ให้ได้ฝึกจริง และประเมินด้วยรูบริก พร้อมผลป้อนกลับ ว่าบรรลุซีแอลโอหรือยัง เหตุผลง่าย ๆ คือ ทุกงานควรมีเป้าหมาย ทุกครั้งที่ได้รับงาน ให้ถามตัวเองว่า งานนี้ฝึกซีแอลโอข้อไหน และจะถูกประเมินด้วยเกณฑ์อะไร"}, {"section": "ผลลัพธ์การเรียนรู้", "title": "ผลลัพธ์การเรียนรู้ระดับรายวิชา", "text": "เมื่อจบวิชานี้ นักศึกษาต้องทำได้สามข้อ ซีแอลโอหนึ่ง อธิบายแนวคิดพื้นฐาน และใช้ทฤษฎีทางสถิติในการคำนวณได้ ข้อนี้อยู่ระดับเข้าใจ เป็นด้านความรู้ ไม่ใช่แค่จำสูตร แต่ต้องบอกได้ว่าสูตรนั้นมาจากไหน ซีแอลโอสอง ใช้สถิติวิเคราะห์และคำนวณปรากฏการณ์ทางชีววิทยาได้ เช่น การเจริญของจุลินทรีย์ หรือผลของสารยับยั้งเชื้อ ข้อนี้อยู่ระดับประยุกต์ เป็นด้านทักษะ ซีแอลโอสาม ใช้ซอฟต์แวร์ช่วยคำนวณทางสถิติได้ด้วยตนเอง ข้อนี้นอกจากทักษะแล้ว ยังรวมจริยธรรม คือไม่คัดลอกผลของผู้อื่น และความรับผิดชอบในการทำงานกลุ่มด้วย"}, {"section": "ผลลัพธ์การเรียนรู้", "title": "ความเชื่อมโยงกับ PLO", "text": "แล้ววิชานี้ส่งต่อไปยังหลักสูตรอย่างไร ทั้งสามซีแอลโอ หนุนพีแอลโอสอง ของหลักสูตร ซึ่งว่าด้วยการใช้เครื่องมือและการสืบค้น สถิติและซอฟต์แวร์วิเคราะห์ข้อมูล คือเครื่องมือที่นักจุลชีววิทยาใช้ทุกวัน โดยเฉพาะซีแอลโอสาม ที่ฝึกใช้โปรแกรมกับข้อมูลจริง ทักษะนี้นักศึกษาจะใช้ต่อในวิชาเอก ในรายงานแล็บ ในสัมมนา และในโครงงานวิจัยปีสี่ อีกเรื่องที่อยากให้รู้คือ คะแนนของนักศึกษาไม่ได้ใช้ตัดเกรดอย่างเดียว แต่หลักสูตรนำไปเป็นหลักฐาน ว่าบัณฑิตของเราบรรลุผลลัพธ์ตามที่สัญญาไว้หรือไม่ ทุกคะแนนจึงมีความหมายต่อคุณภาพของทั้งหลักสูตร"}, {"section": "การเรียนการสอน", "title": "แผนการเรียน 17 สัปดาห์", "text": "แผนการเรียนมีสิบเจ็ดสัปดาห์ และตรงกับบทเรียนออนดีมานด์เจ็ดบท สัปดาห์แรก บทนำสู่ชีวสถิติ พร้อมทำแบบทดสอบก่อนเรียน สัปดาห์ที่สองถึงสาม ความน่าจะเป็นและการทดสอบสมมติฐาน สี่ถึงห้า การทดสอบที หกถึงเจ็ด สหสัมพันธ์และการถดถอยเชิงเส้น สัปดาห์ที่แปด การวิเคราะห์ความแปรปรวน หรือแอโนวา แล้วสอบกลางภาคในสัปดาห์ที่เก้า หลังสอบ สัปดาห์ที่สิบถึงสิบเอ็ด สถิติไม่อิงพารามิเตอร์ สิบสองถึงสิบสี่ การออกแบบการทดลอง ซึ่งเป็นบทรวบยอด สิบห้าถึงสิบหก กรณีศึกษาจากงานวิจัยจริง และสอบปลายภาคพร้อมแบบทดสอบหลังเรียนในสัปดาห์ที่สิบเจ็ด แนะนำให้ดูบทเรียนออนดีมานด์ของแต่ละบทก่อนเข้าเรียน"}, {"section": "การเรียนการสอน", "title": "การเรียนแบบ Active Learning", "text": "ในห้องเรียนนี้ นักศึกษาเป็นผู้ลงมือ ไม่ใช่ผู้ฟังอย่างเดียว อาจารย์จะบรรยายและสาธิตการคำนวณทีละขั้น ด้วยข้อมูลทางชีววิทยา แล้วให้ทำแบบฝึกหัดด้วยมือทุกสัปดาห์ เพื่อเข้าใจที่มาของสูตร สองข้อนี้ฝึกซีแอลโอหนึ่ง ต่อมาคือกรณีศึกษา เช่น ข้อมูลการเจริญของจุลินทรีย์ การอ่านผลจากงานวิจัยจริง แล้วถามว่าเขาใช้สถิติถูกหรือไม่ และการแก้โจทย์เป็นกลุ่ม ว่าข้อมูลแบบนี้ควรใช้การทดสอบอะไร สามข้อนี้ฝึกซีแอลโอสอง สุดท้ายคือแล็บคอมพิวเตอร์ทุกสัปดาห์ วิเคราะห์ข้อมูลด้วยเอ็กเซลและเอสพีเอสเอส ซึ่งฝึกซีแอลโอสาม ที่ต้องเรียนแบบนี้ เพราะสถิติเข้าใจได้จากการลงมือทำเท่านั้น"}, {"section": "การเรียนการสอน", "title": "งานหลัก", "text": "งานหลักของวิชานี้มีสองส่วนที่ต่อยอดกัน ส่วนแรก คือใบงานแล็บคอมพิวเตอร์ตลอดภาคเรียน นักศึกษาจะได้วิเคราะห์ข้อมูลชุดจริงด้วยเอ็กเซลและเอสพีเอสเอส ทุกคนต้องทำด้วยตนเอง และไม่คัดลอกผลของผู้อื่น ส่วนที่สอง ในสัปดาห์ที่สิบห้าถึงสิบหก คือกรณีศึกษาจากงานวิจัย ทำเป็นกลุ่ม นำทุกวิธีที่เรียนมาใช้ เลือกวิธีวิเคราะห์ ตีความ และรายงานผลแบบงานวิจัย ความร่วมมือในกลุ่มประเมินด้วยรูบริก งานมอบหมายทั้งหมดคิดเป็นสิบหกเปอร์เซ็นต์ และฝึกซีแอลโอสองกับสาม ถึงคะแนนไม่มาก แต่ทักษะจากงานเหล่านี้ คือสิ่งที่ใช้ทำข้อสอบ และใช้ต่อในการทำวิจัยจริง"}, {"section": "การวัดและประเมินผล", "title": "การวัดและประเมินผล", "text": "คะแนนเต็มร้อย แบ่งเป็นสี่ส่วน แบบทดสอบก่อนเรียนและหลังเรียน สี่เปอร์เซ็นต์ ทำในสัปดาห์แรกและสัปดาห์สุดท้าย เพื่อดูว่านักศึกษาพัฒนาขึ้นแค่ไหน งานมอบหมายและแล็บ สิบหกเปอร์เซ็นต์ กระจายตลอดภาค สอบกลางภาค สี่สิบเปอร์เซ็นต์ ในสัปดาห์ที่เก้า และสอบปลายภาค อีกสี่สิบเปอร์เซ็นต์ ในสัปดาห์ที่สิบเจ็ด ข้อสอบแต่ละครั้งมียี่สิบข้อ วัดซีแอลโอหนึ่งและสอง เท่า ๆ กัน จะเห็นว่าการสอบมีน้ำหนักมาก เพราะฉะนั้น อย่าคิดว่าจะมาอ่านช่วงก่อนสอบ ให้ทำแบบฝึกหัดและแล็บทุกสัปดาห์ เพราะนั่นคือการเตรียมสอบที่ดีที่สุด"}, {"section": "การวัดและประเมินผล", "title": "การประเมินด้วยรูบริก", "text": "งานในวิชานี้ประเมินตามเกณฑ์ หรือรูบริก ไม่ได้เทียบกับเพื่อน ทุกซีแอลโอมีเกณฑ์สามระดับ ต่ำกว่าที่คาดหวัง คือศูนย์ถึงหกสิบเอ็ดเปอร์เซ็นต์ เช่น เลือกวิธีทดสอบผิด หรือแปลค่าพีผิดความหมาย ตรงตามที่คาดหวัง คือหกสิบสองถึงเจ็ดสิบเจ็ดเปอร์เซ็นต์ และสูงกว่าที่คาดหวัง คือเจ็ดสิบแปดเปอร์เซ็นต์ขึ้นไป ซึ่งต้องอธิบายเหตุผลของการเลือกวิธี และตรวจข้อตกลงเบื้องต้นได้ด้วย ในระดับรายวิชา ถ้านักศึกษาอย่างน้อยแปดสิบเปอร์เซ็นต์ อยู่ในระดับตรงตามหรือสูงกว่า ถือว่าบรรลุซีแอลโอระดับดีเยี่ยม แต่ถ้าต่ำกว่าหกสิบเปอร์เซ็นต์ อาจารย์ต้องปรับปรุงการสอนในรอบถัดไป เกณฑ์ที่ประกาศล่วงหน้าแบบนี้ ทำให้ทุกคนรู้ว่าทำได้ตามคาดหมายแปลว่าอะไร"}, {"section": "การวัดและประเมินผล", "title": "เกณฑ์การตัดเกรด", "text": "เกณฑ์การตัดเกรดใช้แบบอิงเกณฑ์ ตามตารางนี้ แปดสิบหกเปอร์เซ็นต์ขึ้นไปได้เอ แปดสิบสองถึงแปดสิบห้าได้เอลบ เจ็ดสิบแปดถึงแปดสิบเอ็ดได้บีบวก แล้วลดลงทีละสี่เปอร์เซ็นต์ จนถึงดีลบ ที่สี่สิบหกถึงสี่สิบเก้าเปอร์เซ็นต์ ถ้าต่ำกว่าสี่สิบหก จะได้เอฟ เพราะเป็นการอิงเกณฑ์ ทุกคนจึงได้เอได้ ถ้าทำได้ตามเกณฑ์ ไม่ต้องแข่งกับเพื่อน ตรงนี้อยากให้นักศึกษาหยุดวีดิทัศน์สักครู่ แล้วตั้งเป้าหมายของตัวเองว่าอยากได้เกรดอะไร จากนั้นย้อนไปดูสัดส่วนคะแนน ว่าต้องทำแต่ละส่วนให้ได้เท่าไร การมีเป้าหมายที่ชัดตั้งแต่วันแรก ช่วยให้วางแผนการเรียนได้ดีกว่ามาก"}, {"section": "สิทธิ์และการพัฒนา", "title": "ผลป้อนกลับ สิทธิ์ และความซื่อสัตย์", "text": "นักศึกษามีสิทธิ์ และมีหน้าที่บางอย่างในวิชานี้ สิทธิ์ข้อแรก คือได้รับผลป้อนกลับทันเวลา อาจารย์จะเฉลยแบบฝึกหัดและผลแล็บ ก่อนงานชิ้นถัดไป เพื่อให้แก้จุดที่ยังพลาดได้ทัน สิทธิ์ข้อที่สอง ถ้าสงสัยในคะแนน สอบถามหรือทักท้วงได้เมื่อประกาศคะแนน ตามขั้นตอนและระเบียบของมหาวิทยาลัย ส่วนหน้าที่ คือซื่อตรงต่อข้อมูล ห้ามแต่งหรือตัดข้อมูลเพื่อให้ได้ผลที่ต้องการ และห้ามคัดลอกผลวิเคราะห์ของเพื่อน เพราะในงานวิจัยจริง นี่คือการปลอมแปลงข้อมูล และในงานกลุ่ม ทุกคนต้องอธิบายผลวิเคราะห์ของกลุ่มได้ ความร่วมมือมีผลต่อคะแนนด้วย"}, {"section": "สิทธิ์และการพัฒนา", "title": "การปรับปรุงรายวิชาอย่างต่อเนื่อง", "text": "เสียงของนักศึกษาทำให้วิชานี้ดีขึ้นทุกปี ปลายภาค นักศึกษาจะได้ประเมินรายวิชาและผู้สอนผ่านระบบเร็ก และยังเสนอแนะผ่านช่องทางที่อาจารย์กำหนดได้ตลอดภาค จากนั้นคณะกรรมการทวนสอบผลสัมฤทธิ์ จะตรวจข้อสอบ งาน และการให้คะแนน ว่าเชื่อมกับซีแอลโอและพีแอลโอจริงหรือไม่ แล้วอาจารย์นำทั้งหมดมาปรับเนื้อหา กิจกรรม และการประเมินในปีการศึกษาถัดไป ข้อเสนอแนะและสิ่งที่ปรับปรุงแล้ว จะถูกบันทึกไว้ใน มอ คอ ออ สาม รอบถัดไป ตามหลักวงจรพีดีซีเอ เพราะฉะนั้น ความเห็นของนักศึกษาไม่ได้หายไปไหน แต่กลายเป็นวิชาที่ดีขึ้นสำหรับรุ่นน้อง"}, {"section": "สิทธิ์และการพัฒนา", "title": "ก่อนเริ่มสัปดาห์ที่ 1", "text": "ก่อนพบกันในสัปดาห์แรก มีสี่อย่างที่อยากให้ทำ หนึ่ง เข้าระบบ เอสเอสอาร์ยู ดีแอลพี แล้วเปิดบทเรียนออนดีมานด์ชีวสถิติ ลองดูบทที่หนึ่งก่อนได้เลย สอง เตรียมโน้ตบุ๊กที่มีเอ็กเซล และติดตั้งเอสพีเอสเอส ตามที่มหาวิทยาลัยให้บริการ เพราะเราจะใช้ตั้งแต่สัปดาห์แรก สาม จัดตารางศึกษาด้วยตนเองให้ได้อย่างน้อยห้าชั่วโมงต่อสัปดาห์ และสี่ ทำแบบทดสอบก่อนเรียนในสัปดาห์แรก ไม่ต้องกังวลเรื่องคะแนน แบบทดสอบนี้มีไว้วัดพื้นฐานของตัวเอง สัปดาห์แรก เราจะเริ่มจาก บทนำสู่ชีวสถิติ ขอบคุณที่ตั้งใจฟังจนจบ แล้วพบกันในห้องเรียน", "video": "videos/s-16.mp4", "videoMode": "pip"}];
+const N = SLIDES.length;
+const pad = n => String(n).padStart(2,'0');
+const imgSrc = i => `slides/s-${pad(i+1)}.jpg`;
+const audioSrc = i => SLIDES[i].video || `audio/s-${pad(i+1)}.mp3`;
+const $ = id => document.getElementById(id);
+
+const store = {
+  get(k,d){try{const v=localStorage.getItem('mcb3113ori:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('mcb3113ori:'+k,JSON.stringify(v))}catch(e){}}
+};
+let cur = Math.min(Math.max(store.get('cur',0),0),N-1);
+const seen = new Set(store.get('seen',[]));
+let playing = false;
+let chunkIdx = 0;
+let chunks = [];
+let mode = 'audio';         // narrated mp3 files sit beside the page in audio/
+let thVoice = null;
+const aud = new Audio();
+const vid = document.getElementById('slideVid');
+let audio = aud;            // the element carrying this slide's narration: the mp3, or the slide's own video
+
+/* ---------- table of contents ---------- */
+function buildToc(){
+  const toc=$('toc'); let last='';
+  SLIDES.forEach((s,i)=>{
+    if(s.section!==last){const h=document.createElement('div');h.className='sec';h.textContent=s.section;toc.appendChild(h);last=s.section}
+    const b=document.createElement('button');b.id='toc-'+i;
+    b.innerHTML=`<span class="n">${pad(i+1)}</span><span></span><span class="ck"></span>`;
+    b.children[1].textContent=s.title;
+    b.onclick=()=>{go(i,playing);closeRail()};
+    toc.appendChild(b);
+  });
+}
+
+/* ---------- split Thai narration into speakable chunks (Chrome stops long utterances) ---------- */
+function chunkText(t){
+  const words=t.split(/\s+/);const out=[];let buf='';
+  for(const w of words){ if((buf+' '+w).length>150 && buf){out.push(buf);buf=w} else buf=buf?buf+' '+w:w }
+  if(buf)out.push(buf);return out;
+}
+
+function render(){
+  const s=SLIDES[cur];
+  $('slideImg').src=imgSrc(cur);
+  vid.pause(); vid.removeAttribute('src'); vid.load();
+  if(s.video){ vid.className=s.videoMode==='full'?'full':'pip'; vid.hidden=false; vid.src=s.video; audio=vid; }
+  else { vid.hidden=true; audio=aud; }
+  $('slideImg').style.visibility=(s.video&&s.videoMode==='full')?'hidden':'visible';
+  const cl=$('clipLink'); if(s.link){cl.href=s.link;$('clipTxt').textContent=s.linkLabel||'ดูคลิปประกอบ';cl.hidden=false} else cl.hidden=true;
+  $('slideImg').alt=`สไลด์ ${cur+1}: ${s.title}`;
+  $('slideTitle').textContent=s.title;
+  $('secName').textContent=s.section;
+  $('count').textContent=`${cur+1} / ${N}`;
+  $('prevBtn').disabled=cur===0; $('nextBtn').disabled=cur===N-1;
+  chunks=chunkText(s.text);
+  const tx=$('tx');tx.innerHTML='';
+  chunks.forEach((c,k)=>{const sp=document.createElement('span');sp.className='ch';sp.id='ch'+k;sp.textContent=c+' ';tx.appendChild(sp)});
+  document.querySelectorAll('.toc button').forEach(b=>b.removeAttribute('aria-current'));
+  const tb=$('toc-'+cur); if(tb){tb.setAttribute('aria-current','true');tb.scrollIntoView({block:'nearest'})}
+  if(cur+1<N){const pre=new Image();pre.src=imgSrc(cur+1)}
+  store.set('cur',cur);
+}
+function markSeen(i){
+  seen.add(i);store.set('seen',[...seen]);
+  const b=$('toc-'+i); if(b)b.classList.add('seen');
+  $('progbar').style.width=(seen.size/N*100)+'%';
+  $('progtxt').textContent=`ฟังแล้ว ${seen.size}/${N}`;
+}
+function highlight(k){
+  chunks.forEach((_,j)=>{const el=$('ch'+j);if(!el)return;el.classList.toggle('on',j===k);el.classList.toggle('done',j<k)});
+}
+
+/* ---------- playback ---------- */
+function setPlayUI(on){
+  playing=on;
+  $('playIco').innerHTML=on?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  $('playTxt').textContent=on?'หยุดชั่วคราว':(chunkIdx>0?'เล่นต่อ':'ฟังคำบรรยาย');
+}
+function stopAll(){
+  try{speechSynthesis.cancel()}catch(e){}
+  aud.pause(); vid.pause();
+}
+function speakFrom(k){
+  if(k>=chunks.length){onSlideDone();return}
+  chunkIdx=k;highlight(k);
+  const u=new SpeechSynthesisUtterance(chunks[k]);
+  u.lang='th-TH'; if(thVoice)u.voice=thVoice; u.rate=parseFloat($('rate').value);
+  const myCur=cur;
+  u.onend=()=>{ if(playing && myCur===cur) speakFrom(k+1) };
+  u.onerror=e=>{ if(e.error!=='interrupted'&&e.error!=='canceled'){setPlayUI(false)} };
+  speechSynthesis.speak(u);
+}
+function playAudioFile(){
+  if(audio===aud) audio.src=audioSrc(cur); else audio.currentTime=0;
+  audio.playbackRate=parseFloat($('rate').value);
+  highlight(-1);
+  audio.ontimeupdate=()=>{ if(!audio.duration)return; const k=Math.min(chunks.length-1,Math.floor(audio.currentTime/audio.duration*chunks.length)); highlight(k) };
+  audio.onended=onSlideDone;
+  audio.onerror=()=>{ setPlayUI(false); const n=$('voiceNote'); n.hidden=false; n.innerHTML='<b>ไฟล์เสียงของสไลด์นี้ยังไม่พร้อม</b> ระหว่างนี้อ่านคำบรรยายด้านล่างประกอบสไลด์ได้'; };
+  audio.play().catch(()=>setPlayUI(false));
+}
+function start(fromBeginning){
+  if(mode!=='audio'){ showNote('pending'); return }
+  stopAll(); setPlayUI(true);
+  if(mode==='audio'){ if(fromBeginning||audio.currentSrc.indexOf(audioSrc(cur))<0){playAudioFile()} else {audio.play()} }
+  else speakFrom(fromBeginning?0:chunkIdx);
+}
+function pause(){
+  if(mode==='audio')audio.pause(); else {try{speechSynthesis.cancel()}catch(e){}}
+  setPlayUI(false);
+}
+function onSlideDone(){
+  markSeen(cur); chunkIdx=0; highlight(chunks.length);
+  if(playing && $('auto').checked && cur<N-1){ setTimeout(()=>{ if(playing) go(cur+1,true) },700) }
+  else setPlayUI(false);
+}
+function go(i,keepPlaying){
+  if(i<0||i>=N)return;
+  stopAll(); cur=i; chunkIdx=0; render();
+  if(keepPlaying) start(true); else setPlayUI(false);
+}
+
+/* ---------- voice detection ---------- */
+function pickVoice(){
+  if(!('speechSynthesis' in window)){showNote('none');return}
+  const vs=speechSynthesis.getVoices(); if(!vs.length)return;
+  const th=vs.filter(v=>/^th/i.test(v.lang));
+  thVoice=th.find(v=>/natural|online|premwadee|niwat|achara/i.test(v.name))||th.find(v=>/google/i.test(v.name))||th[0]||null;
+  showNote(thVoice?'ok':'nothai');
+}
+function showNote(kind){
+  const n=$('voiceNote');
+  if(mode==='audio'){n.hidden=true;return}
+  n.hidden=false;
+  n.innerHTML='<b>ไฟล์เสียงบรรยายกำลังจัดเตรียม</b> ระหว่างนี้อ่านคำบรรยายด้านล่างประกอบสไลด์ได้';
+}
+async function detectAudio(){ $('voiceNote').hidden=true; }
+
+/* ---------- wiring ---------- */
+function openRail(){$('rail').classList.add('open');$('scrim').classList.add('open')}
+function closeRail(){$('rail').classList.remove('open');$('scrim').classList.remove('open')}
+$('menuBtn').onclick=openRail; $('scrim').onclick=closeRail;
+$('playBtn').onclick=()=>playing?pause():start(chunkIdx===0);
+$('replayBtn').onclick=()=>{chunkIdx=0;start(true)};
+$('prevBtn').onclick=$('tapPrev').onclick=()=>go(cur-1,playing);
+$('nextBtn').onclick=$('tapNext').onclick=()=>go(cur+1,playing);
+$('rate').onchange=()=>{store.set('rate',$('rate').value); if(mode==='audio')audio.playbackRate=parseFloat($('rate').value); else if(playing){start(false)}};
+$('auto').onchange=()=>store.set('auto',$('auto').checked);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('select,input,textarea'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(cur+1,playing)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1,playing)}
+  else if(e.key===' '){e.preventDefault();$('playBtn').click()}
+});
+$('rate').value=store.get('rate','1'); $('auto').checked=store.get('auto',true);
+
+buildToc(); render(); seen.forEach(i=>{const b=$('toc-'+i);if(b)b.classList.add('seen')});
+$('progbar').style.width=(seen.size/N*100)+'%'; $('progtxt').textContent=`ฟังแล้ว ${seen.size}/${N}`;
+detectAudio();
+</script>
+</body></html>
